@@ -36,6 +36,9 @@ func TestHandler(t *testing.T) {
 		{"create missing id", http.MethodPost, "/products", `{"name":"x"}`, http.StatusBadRequest, `"error"`},
 		{"delete existing", http.MethodDelete, "/products/p1", "", http.StatusNoContent, ""},
 		{"delete missing", http.MethodDelete, "/products/nope", "", http.StatusNotFound, `"error":"product not found"`},
+		{"bulk all valid", http.MethodPost, "/products/bulk", `[{"id":"b1","price":1},{"id":"b2","price":2},{"id":"b3","price":3}]`, http.StatusOK, `{"created":3,"failed":0}`},
+		{"bulk mixed", http.MethodPost, "/products/bulk", `[{"id":"b1","price":1},{"id":"","price":2},{"id":"b3","price":-1}]`, http.StatusOK, `{"created":1,"failed":2}`},
+		{"bulk not an array", http.MethodPost, "/products/bulk", `{"id":"x"}`, http.StatusBadRequest, `"error"`},
 		{"wrong method", http.MethodPut, "/products/p1", "", http.StatusMethodNotAllowed, ""},
 	}
 
