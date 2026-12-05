@@ -38,3 +38,13 @@ func (s *MemStore) Create(_ context.Context, p Product) error {
 	s.items[p.ID] = p
 	return nil
 }
+
+func (s *MemStore) Delete(_ context.Context, id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.items[id]; !ok {
+		return ErrNotFound
+	}
+	delete(s.items, id)
+	return nil
+}

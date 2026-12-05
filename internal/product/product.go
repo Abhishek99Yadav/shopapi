@@ -18,4 +18,5 @@ type Store interface {
 	Get(ctx context.Context, id string) (Product, error)
 	List(ctx context.Context) ([]Product, error)
 	Create(ctx context.Context, p Product) error
+	Delete(ctx context.Context, id string) error
 }
