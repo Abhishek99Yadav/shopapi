@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Abhishek99Yadav/shopapi/internal/httpx"
 	"github.com/Abhishek99Yadav/shopapi/internal/inventory"
 	"github.com/Abhishek99Yadav/shopapi/internal/product"
 )
@@ -27,7 +28,14 @@ func main() {
 	)
 	inventory.NewHandler(inv).Register(mux)
 
-	srv := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	handler := httpx.Chain(mux,
+		httpx.RequestID,
+		httpx.Logger(log),
+		httpx.Recover(log),
+		httpx.CORS("http://localhost:5173"),
+	)
+
+	srv := &http.Server{Addr: ":8080", Handler: handler, ReadHeaderTimeout: 5 * time.Second}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
