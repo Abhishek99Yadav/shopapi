@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Abhishek99Yadav/shopapi/internal/inventory"
 	"github.com/Abhishek99Yadav/shopapi/internal/product"
 )
 
@@ -18,6 +19,13 @@ func main() {
 
 	mux := http.NewServeMux()
 	product.NewHandler(product.NewMemStore()).Register(mux)
+
+	inv := inventory.NewService(
+		inventory.FakeChecker{Delay: 80 * time.Millisecond, PerWH: 7},
+		[]string{"noida", "mumbai", "bengaluru"},
+		500*time.Millisecond,
+	)
+	inventory.NewHandler(inv).Register(mux)
 
 	srv := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 
